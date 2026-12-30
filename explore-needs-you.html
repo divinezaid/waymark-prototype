@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Needs you · variants</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+.page{max-width:1640px;margin:auto;padding:32px clamp(20px,3vw,48px) 60px;display:grid;gap:28px}
+.page>header p,.v>p{color:var(--soft);margin:4px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:36px 40px;align-items:start}
+.v h2{font-size:15px;color:var(--ink);margin:0}.v .say{min-height:40px;margin-bottom:12px}
+.v .need{font-size:13px;font-weight:600;color:var(--mid);margin:0 0 8px}
+.case-top{min-height:55px}.t{margin-right:auto;display:grid;gap:1px}.t .name{margin:0}
+.urgent{color:var(--red);font-size:13px;font-weight:500}.case-body[hidden]{display:none!important}
+.more{color:var(--soft);font-size:13px;margin-right:auto}
+</style></head><body><div class="page"><header><h1>"Needs you" list · less information</h1><p>Click any row to open it and see the details.</p></header><div class="grid" id="g"></div></div>
+<script src="content.js"></script><script>
+const I=d=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const CLOCK=I('<circle cx="10" cy="10" r="7.5"/><path d="M10 5.8V10l2.8 1.7"/>'),ALERT=I('<path d="M8.7 3.6 2.4 14.4a1.5 1.5 0 0 0 1.3 2.2h12.6a1.5 1.5 0 0 0 1.3-2.2L11.3 3.6a1.5 1.5 0 0 0-2.6 0ZM10 8v3.4M10 13.9v.1"/>'),BUSY=I('<circle cx="10" cy="10" r="7.5" stroke-dasharray="3.4 2.49"/>'),SEND=I('<path d="M17 3 8.6 11.4M17 3l-5.2 14-3.2-5.6L3 8.2Z"/>');
+const MARK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5.5 36V18.5a14.5 14.5 0 0 1 29 0V36a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 36Z" fill="#fff" stroke="#FF6B00" stroke-width="3"/><path d="M5.5 18.5a14.5 14.5 0 0 1 29 0Z" fill="#FF6B00"/><g class="eyes" fill="#14233A" stroke="none"><ellipse cx="14.8" cy="26.5" rx="2.3" ry="3.3"/><ellipse cx="25.2" cy="26.5" rx="2.3" ry="3.3"/></g></svg>';
+const L=(c,i,t)=>'<span class="label '+c+'">'+i+'<span>'+t+'</span></span>',N=t=>'<span class="name">'+t+'</span>',A=t=>t?'<span class="amt">'+t+'</span>':'',S=t=>'<span class="small">'+t+'</span>',U=t=>'<span class="urgent">'+t+'</span>',T=(a,b)=>'<span class="t">'+N(a)+S(b)+'</span>';
+const D=[{name:"Dispute",amount:"₹3,800",say:'Closes Thu 6 pm. With no reply, the ₹3,800 is lost and the ₹76 fee stays deducted. Rohan\'s bank filed it as "product not received". These are usually won with proof of delivery.',parts:[[1,"Order record"],[1,"Payment"],[0,"Proof of delivery"]],open:"Open dispute"},...OTHER_CASES];
+D[3]={...D[3],say:D[3].say.replace("The refund","The ₹1,299 refund")};
+const LEFT=L("red",CLOCK,"2 days left");
+const V=[
+ ["Now","Name, amount, time and a label on every row.",[N("Dispute")+A("₹3,800")+LEFT+L("yellow",ALERT,"Needs proof"),N("Held settlement")+A("₹13,521")+S("held 2 days")+L("yellow",BUSY,"0 of 6 documents"),N("KYC documents")+S("10 days left")+L("yellow",ALERT,"Needs GST certificate"),N("Kavya's refund")+A("₹1,299")+S("sent 10 Nov")+L("yellow",SEND,"Note drafted")]],
+ ["R1 · One label","Name and one label: what the case needs. Amounts and times move inside.",[N("Dispute")+LEFT,N("Held settlement")+L("yellow",ALERT,"Needs documents"),N("KYC documents")+L("yellow",ALERT,"Needs documents"),N("Kavya's refund")+L("yellow",SEND,"Note drafted")]],
+ ["R2 · Only the urgent one","Name and amount. Only a close deadline gets a label, so there is one coloured thing on the list.",[N("Dispute")+LEFT+A("₹3,800"),N("Held settlement")+A("₹13,521"),N("KYC documents"),N("Kavya's refund")+A("₹1,299")]],
+ ["R3 · The task is the title","Each row says what to do. The case name sits under it, and there are no labels.",[T("Add proof of delivery","Dispute")+U("2 days left"),T("Upload 6 documents","Held settlement"),T("Update business documents","KYC"),T("Check the note to Kavya","Refund")]],
+ ["R4 · Name and time only","No labels, no amounts. Red text marks the close deadline.",[N("Dispute")+U("2 days left"),N("Held settlement")+S("held 2 days"),N("KYC documents")+S("10 days left"),N("Kavya's refund")+S("sent 10 Nov")]],
+ ["R5 · One at a time","Only the first case is shown. The rest wait behind one line.",[N("Dispute")+LEFT]]];
+g.innerHTML=V.map(([h,p,rows],i)=>{const row=(r,j)=>'<div class="case"><button class="case-top" aria-expanded="false">'+r+'<span class="chev"></span></button><div class="case-body" hidden><div class="by"><span class="mark">'+MARK+'</span><div class="note">'+D[j].say+'</div></div><div class="parts">'+D[j].parts.map(([k,t])=>k?'<span><span class="yes">✓</span> '+t+'</span>':'<span class="no">○ '+t+'</span>').join("")+'</div><span class="btn sm">'+D[j].open+'</span></div></div>';
+ return '<section class="v" id="v'+i+'"><h2>'+h+'</h2><p class="say">'+p+'</p><div class="need">Needs you</div><div class="card">'+rows.map(row).join("")+(i==5?'<div class="case"><button class="case-top" data-more aria-expanded="false"><span class="more">3 more cases</span><span class="chev"></span></button></div>':'')+'</div></section>'}).join("");
+g.addEventListener("click",e=>{const b=e.target.closest(".case-top");if(!b)return;
+ if("more" in b.dataset){const c=b.parentElement;[1,2,3].forEach(j=>{const d=document.createElement("div");d.innerHTML=document.querySelectorAll("#v2 .case")[j].outerHTML;const n=d.firstChild;n.querySelector(".case-top").setAttribute("aria-expanded","false");n.querySelector(".case-body").hidden=true;c.before(n)});return c.remove()}
+ const on=b.getAttribute("aria-expanded")==="true";b.closest(".card").querySelectorAll(".case-top").forEach(x=>{x.setAttribute("aria-expanded","false");if(x.nextElementSibling)x.nextElementSibling.hidden=true});if(!on){b.setAttribute("aria-expanded","true");b.nextElementSibling.hidden=false}});
+</script></body></html>

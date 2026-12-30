@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Needs you · R2 variants</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+<style>
+.page{max-width:1640px;margin:auto;padding:32px clamp(20px,3vw,48px) 60px;display:grid;gap:28px}
+.page>header p,.v>p{color:var(--soft);margin:4px 0 0;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:36px 40px;align-items:start}
+.v h2{font-size:15px;color:var(--ink);margin:0}.v .say{min-height:40px;margin-bottom:12px}
+.v .need{font-size:13px;font-weight:600;color:var(--mid);margin:0 0 8px}
+.case-top{min-height:55px}.t{margin-right:auto;display:grid;gap:1px}.t .name{margin:0}
+.urgent{color:var(--red);font-size:13px;font-weight:500}.case-body[hidden]{display:none!important}
+.more{color:var(--soft);font-size:13px;margin-right:auto}
+.push{margin-left:auto}.case-top:has(.push) .name{margin-right:0}
+#v7 .card{border:0;background:none}#v7 .case{background:#fff;border:1px solid var(--line)}#v7 .case:nth-child(1){border-radius:10px;margin-bottom:10px}#v7 .case:nth-child(1) .case-top{border-radius:10px}#v7 .case:nth-child(2){border-radius:10px 10px 0 0}#v7 .case:nth-child(n+3){border-top:0}#v7 .case:nth-child(4){border-radius:0 0 10px 10px}#v7 .case:nth-child(n+2) .name{font-weight:500;font-size:14px;color:var(--mid)}#v7 .case-top{min-height:52px}
+</style></head><body><div class="page"><header><h1>"Needs you" list · more of R2</h1><p>Click any row to open it and see the details.</p></header><div class="grid" id="g"></div></div>
+<script src="content.js"></script><script>
+const I=d=>'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const CLOCK=I('<circle cx="10" cy="10" r="7.5"/><path d="M10 5.8V10l2.8 1.7"/>'),ALERT=I('<path d="M8.7 3.6 2.4 14.4a1.5 1.5 0 0 0 1.3 2.2h12.6a1.5 1.5 0 0 0 1.3-2.2L11.3 3.6a1.5 1.5 0 0 0-2.6 0ZM10 8v3.4M10 13.9v.1"/>'),BUSY=I('<circle cx="10" cy="10" r="7.5" stroke-dasharray="3.4 2.49"/>'),SEND=I('<path d="M17 3 8.6 11.4M17 3l-5.2 14-3.2-5.6L3 8.2Z"/>');
+const MARK='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5.5 36V18.5a14.5 14.5 0 0 1 29 0V36a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 36Z" fill="#fff" stroke="#FF6B00" stroke-width="3"/><path d="M5.5 18.5a14.5 14.5 0 0 1 29 0Z" fill="#FF6B00"/><g class="eyes" fill="#14233A" stroke="none"><ellipse cx="14.8" cy="26.5" rx="2.3" ry="3.3"/><ellipse cx="25.2" cy="26.5" rx="2.3" ry="3.3"/></g></svg>';
+const L=(c,i,t)=>'<span class="label '+c+'">'+i+'<span>'+t+'</span></span>',N=t=>'<span class="name">'+t+'</span>',A=t=>t?'<span class="amt">'+t+'</span>':'',S=t=>'<span class="small">'+t+'</span>',U=t=>'<span class="urgent">'+t+'</span>',T=(a,b)=>'<span class="t">'+N(a)+S(b)+'</span>';
+const D=[{name:"Dispute",amount:"₹3,800",say:'Closes Thu 6 pm. With no reply, the ₹3,800 is lost and the ₹76 fee stays deducted. Rohan\'s bank filed it as "product not received". These are usually won with proof of delivery.',parts:[[1,"Order record"],[1,"Payment"],[0,"Proof of delivery"]],open:"Open dispute"},...OTHER_CASES];
+D[3]={...D[3],say:D[3].say.replace("The refund","The ₹1,299 refund")};
+const LEFT=L("red",CLOCK,"2 days left");
+const NM=["Dispute","Held settlement","KYC documents","Kavya's refund"],AM=["₹3,800","₹13,521","","₹1,299"],P='<span class="push"></span>',NX=["Add proof","Add 6 documents","Fix 3 items","Check the note"];
+const V=[
+ ["R2 · The one you liked","Name and amount. A label only on the close deadline.",NM.map((n,i)=>N(n)+(i?"":LEFT)+A(AM[i]))],
+ ["R2.1 · Label beside the name","With amounts. The deadline sits next to the case it belongs to, so the amounts line up alone on the right.",NM.map((n,i)=>N(n)+(i?"":LEFT)+P+A(AM[i]))],
+ ["R2.2 · Quiet amount","With amounts. The amount is small and grey beside the name, and the right side holds only the deadline.",NM.map((n,i)=>N(n)+S(AM[i])+P+(i?"":LEFT))],
+ ["R2.3 · No amounts","Name only, with the deadline on the right.",NM.map((n,i)=>N(n)+P+(i?"":LEFT))],
+ ["R2.4 · No amounts, label beside the name","The right side is empty except for the arrows.",NM.map((n,i)=>N(n)+(i?"":LEFT)+P)],
+ ["R2.5 · No amounts, no label","The deadline is plain red text. Nothing on the list has a background.",NM.map((n,i)=>N(n)+P+(i?"":U("2 days left")))],
+ ["R2.6 · Next step instead of the amount","In place of the amount, a few grey words say what to do.",NM.map((n,i)=>N(n)+(i?"":LEFT)+P+S(NX[i]))],
+ ["R2.7 · Urgent one set apart","No amounts. The dispute gets its own card, and the rest sit below in a lighter weight.",NM.map((n,i)=>N(n)+P+(i?"":LEFT))]];
+g.innerHTML=V.map(([h,p,rows],i)=>{const row=(r,j)=>'<div class="case"><button class="case-top" aria-expanded="false">'+r+'<span class="chev"></span></button><div class="case-body" hidden><div class="by"><span class="mark">'+MARK+'</span><div class="note">'+D[j].say+'</div></div><div class="parts">'+D[j].parts.map(([k,t])=>k?'<span><span class="yes">✓</span> '+t+'</span>':'<span class="no">○ '+t+'</span>').join("")+'</div><span class="btn sm">'+D[j].open+'</span></div></div>';
+ return '<section class="v" id="v'+i+'"><h2>'+h+'</h2><p class="say">'+p+'</p><div class="need">Needs you</div><div class="card">'+rows.map(row).join("")+(false?'<div class="case"><button class="case-top" data-more aria-expanded="false"><span class="more">3 more cases</span><span class="chev"></span></button></div>':'')+'</div></section>'}).join("");
+g.addEventListener("click",e=>{const b=e.target.closest(".case-top");if(!b)return;
+ if("more" in b.dataset){const c=b.parentElement;[1,2,3].forEach(j=>{const d=document.createElement("div");d.innerHTML=document.querySelectorAll("#v2 .case")[j].outerHTML;const n=d.firstChild;n.querySelector(".case-top").setAttribute("aria-expanded","false");n.querySelector(".case-body").hidden=true;c.before(n)});return c.remove()}
+ const on=b.getAttribute("aria-expanded")==="true";b.closest(".card").querySelectorAll(".case-top").forEach(x=>{x.setAttribute("aria-expanded","false");if(x.nextElementSibling)x.nextElementSibling.hidden=true});if(!on){b.setAttribute("aria-expanded","true");b.nextElementSibling.hidden=false}});
+</script></body></html>

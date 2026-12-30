@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Agent messages · on the page or in the chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto 1fr;font:13px/1.5 Inter,sans-serif;color:#14233A;background:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 20px;border-bottom:1px solid #E1E8F2}
+.set{display:flex;gap:4px;background:#EEF3FA;border-radius:9px;padding:3px}
+button{font:inherit;font-weight:500;color:#566578;border:0;background:none;border-radius:7px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#14233A;box-shadow:0 1px 2px #14233a1f}
+button:focus-visible{outline:2px solid #1D3F72;outline-offset:1px}
+main{position:relative;min-height:0} iframe{position:absolute;inset:0;width:100%;height:100%;border:0} iframe[hidden]{display:block;visibility:hidden}
+</style></head><body>
+<nav><div class="set" id="v"><button data-v="a">A · On the page (chosen)</button><button data-v="b">B · In the chat</button></div>
+<div class="set" id="p"><button data-p="#/">Home</button><button data-p="#/disputes/DSP-310">Dispute</button><button data-p="#/settlements/SET-2212">Held settlement</button><button data-p="#/documents/DOC-88">Documents</button><button data-p="#/refunds/1032">Refund</button></div>
+<button id="again">Start over</button></nav>
+<main><iframe id="a" title="A: on the page" src="index.html#/documents/DOC-88"></iframe><iframe id="b" title="B: in the chat" src="explore-notes-chat/index.html#/documents/DOC-88"></iframe></main>
+<script>
+const $=s=>document.querySelector(s),f={a:$("#a"),b:$("#b")};let v="b";
+const mark=()=>{f.a.hidden=v!=="a";f.b.hidden=v!=="b";document.querySelectorAll("#v button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));let h="#/";try{h=f[v].contentWindow.location.hash||"#/"}catch{}document.querySelectorAll("#p button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===h))};
+$("#v").onclick=e=>{if(!e.target.dataset.v)return;const h=f[v].contentWindow.location.hash;v=e.target.dataset.v;if(f[v].contentWindow.location.hash!==h)f[v].contentWindow.location.hash=h;mark()};
+$("#p").onclick=e=>{if(!e.target.dataset.p)return;f[v].contentWindow.location.hash=e.target.dataset.p;mark()};
+$("#again").onclick=()=>{sessionStorage.removeItem("waymark");sessionStorage.removeItem("waymarkChat");for(const x of ["a","b"])f[x].contentWindow.location.reload()};
+for(const x of ["a","b"])f[x].onload=()=>{f[x].contentWindow.addEventListener("hashchange",mark);mark()};mark();
+</script></body></html>
